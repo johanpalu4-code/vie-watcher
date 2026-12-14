@@ -14,17 +14,17 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Runner auto-heberge (PC Windows) : l'API Civiweb bloque les IP des runners GitHub (403 Ip Forbidden)
+    runs-on: self-hosted
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: powershell
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Installer les dependances
-        run: pip install requests
+        run: python -m pip install --quiet requests
 
       - name: Verifier les nouvelles offres
         env:
@@ -38,4 +38,8 @@ jobs:
           git config user.name "vie-watcher-bot"
           git config user.email "actions@users.noreply.github.com"
           git add seen_offers.json
-          git diff --cached --quiet || (git commit -m "MAJ offres vues" && git push)
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "MAJ offres vues"
+            git push
+          }
